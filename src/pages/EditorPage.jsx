@@ -13,9 +13,16 @@ export default function EditorPage() {
     const tag = e.target.tagName.toLowerCase()
     const isInput = tag === 'input' || tag === 'textarea' || e.target.isContentEditable
 
-    if (isInput) return
-
     const ctrl = e.ctrlKey || e.metaKey
+
+    // Always intercept Ctrl+S to prevent browser "Save webpage" dialog
+    if (ctrl && e.key === 's') {
+      e.preventDefault()
+      autosave()
+      return
+    }
+
+    if (isInput) return
 
     if (ctrl && e.key === 'z') { e.preventDefault(); undo() }
     if (ctrl && e.key === 'y') { e.preventDefault(); redo() }
@@ -25,7 +32,7 @@ export default function EditorPage() {
       e.preventDefault()
       deleteElement(selectedId)
     }
-  }, [copyElement, pasteElement, deleteElement, selectedId, undo, redo])
+  }, [copyElement, pasteElement, deleteElement, selectedId, undo, redo, autosave])
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown)

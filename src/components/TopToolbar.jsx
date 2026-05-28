@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useEditorStore from '../store/useEditorStore'
 import { exportToPDF } from '../utils/exportPDF'
@@ -11,7 +11,7 @@ export default function TopToolbar() {
     gridSnap, toggleGrid,
     pages, currentPageIndex,
     pageSize, pageSizes, setPageSize, setCustomPageSize, toggleOrientation,
-    autosave,
+    autosave, lastSaved,
   } = useEditorStore()
 
   const [showPageSizeMenu, setShowPageSizeMenu] = useState(false)
@@ -22,10 +22,16 @@ export default function TopToolbar() {
 
   const isLandscape = pageSize.width > pageSize.height
 
+  // Flash "Saved" whenever autosave fires (from button click OR Ctrl+S)
+  useEffect(() => {
+    if (!lastSaved) return
+    setSaved(true)
+    const t = setTimeout(() => setSaved(false), 2000)
+    return () => clearTimeout(t)
+  }, [lastSaved])
+
   const handleSave = () => {
     autosave()
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
   }
 
   const handleExport = async () => {

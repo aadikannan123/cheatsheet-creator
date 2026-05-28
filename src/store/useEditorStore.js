@@ -210,13 +210,16 @@ const useEditorStore = create((set, get) => ({
 
   // ── Autosave ──────────────────────────────────────────────────────────────────
 
+  // Last saved timestamp — used to flash the Save button in the toolbar
+  lastSaved: null,
+
   autosave: () => {
     const { pages, pageSize, gridSnap } = get()
     try {
       localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ pages, pageSize, gridSnap }))
+      set({ lastSaved: Date.now() })
     } catch {}
   },
-
   clearSave: () => {
     localStorage.removeItem(AUTOSAVE_KEY)
     set({ pages: [defaultPage()], currentPageIndex: 0, selectedId: null })
