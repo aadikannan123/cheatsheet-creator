@@ -60,19 +60,31 @@ export default function LeftSidebar() {
       {/* Pages */}
       <div className="flex flex-col items-center gap-1 w-full px-2 overflow-y-auto flex-1">
         {pages.map((page, i) => (
-          <button
-            key={page.id}
-            onClick={() => setCurrentPage(i)}
-            title={`Page ${i + 1}`}
-            className={`w-10 h-12 rounded-lg border text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 ${
-              i === activePageIndex
-                ? 'bg-indigo-600/30 border-indigo-500/50 text-indigo-300'
-                : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
-            }`}
-          >
-            <span className="text-[10px] leading-none">📄</span>
-            <span className="text-[9px]">{i + 1}</span>
-          </button>
+          <div key={page.id} className="relative group w-10">
+            <button
+              onClick={() => setCurrentPage(i)}
+              title={`Page ${i + 1}`}
+              className={`w-10 h-12 rounded-lg border text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 ${
+                i === activePageIndex
+                  ? 'bg-indigo-600/30 border-indigo-500/50 text-indigo-300'
+                  : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
+              }`}
+            >
+              <span className="text-[10px] leading-none">📄</span>
+              <span className="text-[9px]">{i + 1}</span>
+            </button>
+
+            {/* Delete button — only shows on hover, hidden if only 1 page */}
+            {pages.length > 1 && (
+              <button
+                onClick={(e) => { e.stopPropagation(); deletePage(i) }}
+                title={`Delete page ${i + 1}`}
+                className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 hover:bg-red-400 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+              >
+                ×
+              </button>
+            )}
+          </div>
         ))}
       </div>
 
