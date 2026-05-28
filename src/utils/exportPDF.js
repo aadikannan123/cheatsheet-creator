@@ -37,6 +37,10 @@ export async function exportToPDF(pages, pageSize) {
         drawText(ctx, el)
       } else if (el.type === 'image') {
         await drawImage(ctx, el)
+      } else if (el.type === 'line') {
+        drawLine(ctx, el)
+      } else if (el.type === 'draw') {
+        drawFreehand(ctx, el)
       }
     }
 
@@ -223,4 +227,38 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.lineTo(x, y + r)
   ctx.quadraticCurveTo(x, y, x + r, y)
   ctx.closePath()
+}
+
+// ── Draw a straight line element ──────────────────────────────────────────────
+
+function drawLine(ctx, el) {
+  const { x1, y1, x2, y2, color = '#1a1a1a', strokeWidth = 2 } = el
+  ctx.save()
+  ctx.strokeStyle = color
+  ctx.lineWidth = strokeWidth
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(x1, y1)
+  ctx.lineTo(x2, y2)
+  ctx.stroke()
+  ctx.restore()
+}
+
+// ── Draw a freehand drawing element ──────────────────────────────────────────
+
+function drawFreehand(ctx, el) {
+  const { points = [], color = '#1a1a1a', strokeWidth = 3 } = el
+  if (points.length < 2) return
+  ctx.save()
+  ctx.strokeStyle = color
+  ctx.lineWidth = strokeWidth
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  ctx.moveTo(points[0].x, points[0].y)
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y)
+  }
+  ctx.stroke()
+  ctx.restore()
 }

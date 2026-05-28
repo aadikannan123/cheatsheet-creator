@@ -42,8 +42,14 @@ const useEditorStore = create((set, get) => ({
   // Selection
   selectedId: null,
 
-  // Active tool: 'select' | 'text' | 'image'
+  // Active tool: 'select' | 'text' | 'image' | 'line' | 'draw'
   activeTool: 'select',
+
+  // Draw / line tool settings
+  drawColor: '#1a1a1a',
+  drawStrokeWidth: 3,
+  setDrawColor: (color) => set({ drawColor: color }),
+  setDrawStrokeWidth: (w) => set({ drawStrokeWidth: w }),
 
   // Clipboard
   clipboard: null,

@@ -2,9 +2,11 @@ import React, { useRef } from 'react'
 import useEditorStore from '../store/useEditorStore'
 
 const tools = [
-  { id: 'select', icon: '↖', label: 'Select' },
-  { id: 'text',   icon: 'T',  label: 'Text' },
-  { id: 'image',  icon: '🖼', label: 'Image' },
+  { id: 'select', icon: '↖',  label: 'Select' },
+  { id: 'text',   icon: 'T',   label: 'Text' },
+  { id: 'image',  icon: '🖼',  label: 'Image' },
+  { id: 'line',   icon: '╱',   label: 'Line' },
+  { id: 'draw',   icon: '✏️',  label: 'Draw' },
 ]
 
 export default function LeftSidebar() {

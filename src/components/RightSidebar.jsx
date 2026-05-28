@@ -14,32 +14,86 @@ export default function RightSidebar() {
     updateElement, deleteElement,
     copyElement, pasteElement,
     bringToFront, sendToBack,
+    drawColor, drawStrokeWidth, setDrawColor, setDrawStrokeWidth,
+    activeTool,
   } = useEditorStore()
 
   const page = pages[currentPageIndex]
   const element = page?.elements.find(e => e.id === selectedId)
 
+  // Show draw/line tool settings when those tools are active and nothing is selected
   if (!element) {
+    const isDrawTool = activeTool === 'draw' || activeTool === 'line'
     return (
-      <div className="w-64 glass border-l border-white/5 flex flex-col items-center justify-center shrink-0 z-40">
-        <div className="text-center px-6">
-          <div className="text-4xl mb-3 opacity-30">↖</div>
-          <p className="text-slate-500 text-sm leading-relaxed">
-            Select an element on the canvas to edit its properties
-          </p>
-        </div>
+      <div className="w-64 glass border-l border-white/5 flex flex-col shrink-0 z-40">
+        {isDrawTool ? (
+          <div className="p-4 flex flex-col gap-4">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              {activeTool === 'line' ? '╱ Line Tool' : '✏️ Draw Tool'}
+            </p>
+            <Section title="Color">
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={drawColor}
+                  onChange={e => setDrawColor(e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-white/10 cursor-pointer bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={drawColor}
+                  onChange={e => setDrawColor(e.target.value)}
+                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-indigo-500 font-mono"
+                />
+              </div>
+            </Section>
+            <Section title="Stroke Width">
+              <div className="flex items-center gap-3">
+                <input
+                  type="range" min={1} max={20} step={1}
+                  value={drawStrokeWidth}
+                  onChange={e => setDrawStrokeWidth(Number(e.target.value))}
+                  className="flex-1 accent-indigo-500"
+                />
+                <span className="text-xs text-slate-400 w-8 text-right">{drawStrokeWidth}px</span>
+              </div>
+            </Section>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              {activeTool === 'line'
+                ? 'Click and drag on the canvas to draw a straight line.'
+                : 'Click and drag freely on the canvas to draw.'}
+            </p>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <div className="text-center px-6">
+              <div className="text-4xl mb-3 opacity-30">↖</div>
+              <p className="text-slate-500 text-sm leading-relaxed">
+                Select an element on the canvas to edit its properties
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     )
   }
 
   const update = (key, val) => updateElement(element.id, { [key]: val })
 
+  // Label for element type header
+  const typeLabel = {
+    text:  '✏️ Text',
+    image: '🖼 Image',
+    line:  '╱ Line',
+    draw:  '✏️ Drawing',
+  }[element.type] ?? element.type
+
   return (
     <div className="w-64 glass border-l border-white/5 flex flex-col shrink-0 z-40 overflow-y-auto">
       <div className="p-4 border-b border-white/5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            {element.type === 'text' ? '✏️ Text' : '🖼 Image'}
+            {typeLabel}
           </span>
           <button
             onClick={() => deleteElement(element.id)}
@@ -199,6 +253,72 @@ export default function RightSidebar() {
                 <span className="text-xs text-slate-400 w-8 text-right">
                   {element.borderRadius ?? 0}px
                 </span>
+              </div>
+            </Section>
+          </>
+        )}
+
+        {/* Line properties */}
+        {element.type === 'line' && (
+          <>
+            <Section title="Color">
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={element.color ?? '#1a1a1a'}
+                  onChange={e => update('color', e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-white/10 cursor-pointer bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={element.color ?? '#1a1a1a'}
+                  onChange={e => update('color', e.target.value)}
+                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-indigo-500 font-mono"
+                />
+              </div>
+            </Section>
+            <Section title="Stroke Width">
+              <div className="flex items-center gap-3">
+                <input
+                  type="range" min={1} max={20} step={1}
+                  value={element.strokeWidth ?? 2}
+                  onChange={e => update('strokeWidth', Number(e.target.value))}
+                  className="flex-1 accent-indigo-500"
+                />
+                <span className="text-xs text-slate-400 w-8 text-right">{element.strokeWidth ?? 2}px</span>
+              </div>
+            </Section>
+          </>
+        )}
+
+        {/* Draw properties */}
+        {element.type === 'draw' && (
+          <>
+            <Section title="Color">
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={element.color ?? '#1a1a1a'}
+                  onChange={e => update('color', e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-white/10 cursor-pointer bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={element.color ?? '#1a1a1a'}
+                  onChange={e => update('color', e.target.value)}
+                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-indigo-500 font-mono"
+                />
+              </div>
+            </Section>
+            <Section title="Stroke Width">
+              <div className="flex items-center gap-3">
+                <input
+                  type="range" min={1} max={20} step={1}
+                  value={element.strokeWidth ?? 3}
+                  onChange={e => update('strokeWidth', Number(e.target.value))}
+                  className="flex-1 accent-indigo-500"
+                />
+                <span className="text-xs text-slate-400 w-8 text-right">{element.strokeWidth ?? 3}px</span>
               </div>
             </Section>
           </>
